@@ -50,7 +50,7 @@
     <string name="qr_tile">QR</string>
     <string name="qr_title">QR code</string>
     <string name="qr_scan_again">Scan again</string>
-    <string name="qr_from_image">From image</string>
+    <string name="qr_from_image">Gallery</string>
     <string name="qr_not_found">No QR code / barcode found in this image</string>
     <string name="qr_error">Scanner unavailable: %1$s</string>
     <string name="qr_open_link">Open link</string>
@@ -72,7 +72,12 @@
     <string name="qr_promo_title">Need your own QR code?</string>
     <string name="qr_promo_body">Create QR codes for links, Wi‑Fi, contacts… for free with the NhảmStudio QR generator.</string>
     <string name="qr_promo_button">Create free QR</string>
-    <string name="qr_empty">Tap “Scan again” to scan with the camera or pick an image.</string>
+    <string name="qr_camera">Scan with camera</string>
+    <string name="qr_from_file">File</string>
+    <string name="qr_paste">Paste</string>
+    <string name="qr_reading">Reading code…</string>
+    <string name="qr_clipboard_empty">The clipboard has no image. Copy an image that contains a QR code first (e.g. long-press it → Copy image), then tap Paste.</string>
+    <string name="qr_empty">Scan with the camera, pick a photo or file (image / PDF) that contains a QR code, or paste a copied image.</string>
 
     <!-- Merge -->
     <string name="merge_title">Merge to PDF</string>

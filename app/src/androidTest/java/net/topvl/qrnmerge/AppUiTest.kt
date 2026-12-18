@@ -1,6 +1,9 @@
 package net.topvl.qrnmerge
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -51,6 +54,27 @@ class AppUiTest {
     fun scanTabShowsDocumentScannerAndQrCornerTile() {
         rule.onNodeWithTag("scan_start").assertIsDisplayed()
         rule.onNodeWithTag("qr_tile").assertIsDisplayed()
+    }
+
+    @Test
+    fun qrSheetOffersCameraGalleryFileAndPaste() {
+        rule.onNodeWithTag("qr_tile").performClick()
+        rule.onNodeWithTag("qr_camera").assertIsDisplayed()
+        rule.onNodeWithTag("qr_from_image").assertIsDisplayed()
+        rule.onNodeWithTag("qr_from_file").assertIsDisplayed()
+        rule.onNodeWithTag("qr_paste").assertIsDisplayed()
+    }
+
+    @Test
+    fun pastingWithoutImageOnClipboardShowsHint() {
+        rule.runOnUiThread {
+            context.getSystemService(ClipboardManager::class.java)
+                .setPrimaryClip(ClipData.newPlainText("text", "not an image"))
+        }
+        rule.onNodeWithTag("qr_tile").performClick()
+        rule.onNodeWithTag("qr_paste").performClick()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTag("qr_error").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText(context.getString(R.string.qr_clipboard_empty)).assertIsDisplayed()
     }
 
     @Test

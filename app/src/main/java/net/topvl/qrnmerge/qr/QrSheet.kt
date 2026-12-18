@@ -73,6 +73,11 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material.icons.outlined.PhotoCamera
+import androidx.compose.material.icons.outlined.FolderOpen
+import androidx.compose.material.icons.outlined.ContentPaste
 import kotlinx.coroutines.launch
 import net.topvl.qrnmerge.R
 import net.topvl.qrnmerge.ui.BrandBlue
@@ -83,7 +88,7 @@ import net.topvl.qrnmerge.util.safeStart
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun QrSheet(onDismiss: () -> Unit, autoScan: Boolean = true) {
+fun QrSheet(onDismiss: () -> Unit, autoScan: Boolean = false) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val history = remember { QrHistory(context) }
@@ -92,6 +97,8 @@ fun QrSheet(onDismiss: () -> Unit, autoScan: Boolean = true) {
     var error by remember { mutableStateOf<String?>(null) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
+    var busy by remember { mutableStateOf(false) }
+
     fun handle(outcome: QrScanOutcome) {
         when (outcome) {
             is QrScanOutcome.Found -> {
@@ -99,15 +106,27 @@ fun QrSheet(onDismiss: () -> Unit, autoScan: Boolean = true) {
                 error = null
                 historyItems = history.add(outcome.value)
             }
-            QrScanOutcome.NotFound -> error = context.getString(R.string.qr_not_found)
-            is QrScanOutcome.Error -> error = context.getString(R.string.qr_error, outcome.message)
+            QrScanOutcome.NotFound -> { result = null; error = context.getString(R.string.qr_not_found) }
+            QrScanOutcome.ClipboardEmpty -> { result = null; error = context.getString(R.string.qr_clipboard_empty) }
+            is QrScanOutcome.Error -> { result = null; error = context.getString(R.string.qr_error, outcome.message) }
             QrScanOutcome.Cancelled -> Unit
         }
     }
 
-    val scanCamera: () -> Unit = { scope.launch { handle(QrScanner.scanWithCamera(context)) } }
+    fun launchScan(block: suspend () -> QrScanOutcome) {
+        if (busy) return
+        scope.launch {
+            busy = true
+            try { handle(block()) } finally { busy = false }
+        }
+    }
+
+    val scanCamera: () -> Unit = { launchScan { QrScanner.scanWithCamera(context) } }
     val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) scope.launch { handle(QrScanner.scanImage(context, uri)) }
+        if (uri != null) launchScan { QrScanner.scanImage(context, uri) }
+    }
+    val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) launchScan { QrScanner.scanImage(context, uri) }
     }
 
     LaunchedEffect(Unit) { if (autoScan) scanCamera() }
@@ -125,25 +144,32 @@ fun QrSheet(onDismiss: () -> Unit, autoScan: Boolean = true) {
 
             val current = result
             when {
+                busy -> Row(verticalAlignment = Alignment.CenterVertically) {
+                    CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                    Spacer(Modifier.width(10.dp))
+                    Text(stringResource(R.string.qr_reading), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 current != null -> QrResultCard(current)
-                error != null -> Text(error!!, color = MaterialTheme.colorScheme.error)
+                error != null -> Text(error!!, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("qr_error"))
                 else -> Text(stringResource(R.string.qr_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
 
             Spacer(Modifier.height(12.dp))
+            Button(onClick = scanCamera, enabled = !busy, modifier = Modifier.fillMaxWidth().testTag("qr_camera")) {
+                Icon(Icons.Outlined.PhotoCamera, null, Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(stringResource(if (result == null && error == null) R.string.qr_camera else R.string.qr_scan_again))
+            }
+            Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Button(onClick = scanCamera, modifier = Modifier.weight(1f)) {
-                    Icon(Icons.Outlined.QrCodeScanner, null, Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.qr_scan_again))
+                QrSourceButton(Icons.Outlined.Image, R.string.qr_from_image, "qr_from_image", !busy, Modifier.weight(1f)) {
+                    imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                 }
-                OutlinedButton(
-                    onClick = { imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-                    modifier = Modifier.weight(1f),
-                ) {
-                    Icon(Icons.Outlined.Image, null, Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.qr_from_image))
+                QrSourceButton(Icons.Outlined.FolderOpen, R.string.qr_from_file, "qr_from_file", !busy, Modifier.weight(1f)) {
+                    filePicker.launch(arrayOf("image/*", "application/pdf"))
+                }
+                QrSourceButton(Icons.Outlined.ContentPaste, R.string.qr_paste, "qr_paste", !busy, Modifier.weight(1f)) {
+                    launchScan { QrScanner.scanClipboard(context) }
                 }
             }
 
@@ -168,6 +194,37 @@ fun QrSheet(onDismiss: () -> Unit, autoScan: Boolean = true) {
                     HorizontalDivider()
                 }
             }
+        }
+    }
+}
+
+/** Compact outlined button with the icon above its label, used for the image / file / paste sources. */
+@Composable
+private fun QrSourceButton(
+    icon: ImageVector,
+    label: Int,
+    tag: String,
+    enabled: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    OutlinedButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = modifier.testTag(tag),
+        shape = RoundedCornerShape(16.dp),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp, vertical = 10.dp),
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(icon, null, Modifier.size(22.dp))
+            Spacer(Modifier.height(4.dp))
+            Text(
+                stringResource(label),
+                style = MaterialTheme.typography.labelMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
+            )
         }
     }
 }
