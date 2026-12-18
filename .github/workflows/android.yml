@@ -131,7 +131,7 @@ jobs:
 
           Scan tài liệu · Quét QR · Gộp ảnh & PDF thành 1 file PDF – app Android miễn phí của NhảmStudio (trước đây là QRnMerge).
 
-          - **Scan**: tự nhận viền, làm phẳng; bộ lọc Màu sắc nét / Xám / Đen trắng. Trang mới scan hiện lên đầu. Tích chọn trang rồi lưu ảnh JPG (Pictures/Scan2PDF) hoặc 1 file PDF; trang đã lưu được đánh dấu để tránh trùng. Ô **QR** nhỏ ở góc để quét mã QR / mã vạch.
+          - **Scan**: tự nhận viền, làm phẳng; bộ lọc Màu sắc nét / Xám / Đen trắng. Trang mới scan hiện lên đầu. Tích chọn trang rồi lưu ảnh JPG (Pictures/Scan2PDF) hoặc 1 file PDF; trang đã lưu được đánh dấu để tránh trùng. Ô **QR** nhỏ ở góc để quét mã QR / mã vạch bằng **camera**, từ **ảnh trong thư viện**, **tệp ảnh / PDF**, hoặc **dán ảnh** từ bộ nhớ tạm.
           - **Gộp PDF**: chọn nhiều ảnh và/hoặc PDF, kéo để sắp xếp, gộp thành 1 file PDF lưu vào **Download/Scan2PDF**.
           - **Giới thiệu**: NhảmStudio · https://topvl.net · Tạo QR miễn phí: https://topvl.net/qr
 

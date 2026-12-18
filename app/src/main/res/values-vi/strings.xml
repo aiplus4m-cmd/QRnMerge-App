@@ -46,7 +46,7 @@
     <string name="qr_tile">QR</string>
     <string name="qr_title">Mã QR</string>
     <string name="qr_scan_again">Quét lại</string>
-    <string name="qr_from_image">Từ ảnh</string>
+    <string name="qr_from_image">Thư viện</string>
     <string name="qr_not_found">Không tìm thấy mã QR / mã vạch trong ảnh</string>
     <string name="qr_error">Không mở được trình quét: %1$s</string>
     <string name="qr_open_link">Mở liên kết</string>
@@ -68,7 +68,12 @@
     <string name="qr_promo_title">Bạn cần tạo mã QR?</string>
     <string name="qr_promo_body">Tạo mã QR cho link, Wi‑Fi, danh thiếp… miễn phí với công cụ tạo QR của NhảmStudio.</string>
     <string name="qr_promo_button">Tạo QR miễn phí</string>
-    <string name="qr_empty">Nhấn “Quét lại” để quét bằng camera hoặc chọn ảnh.</string>
+    <string name="qr_camera">Quét bằng camera</string>
+    <string name="qr_from_file">Tệp</string>
+    <string name="qr_paste">Dán</string>
+    <string name="qr_reading">Đang đọc mã…</string>
+    <string name="qr_clipboard_empty">Bộ nhớ tạm chưa có ảnh. Hãy sao chép ảnh chứa mã QR trước (vd. nhấn giữ ảnh → Sao chép ảnh), rồi bấm Dán.</string>
+    <string name="qr_empty">Quét bằng camera, chọn ảnh / tệp (ảnh hoặc PDF) có mã QR, hoặc dán ảnh đã sao chép.</string>
 
     <string name="merge_title">Gộp thành PDF</string>
     <string name="merge_subtitle_empty">Gộp nhiều ảnh và PDF thành 1 file PDF</string>
